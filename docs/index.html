@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>言外 · 用科学的方法读懂语气和表情</title>
+  <meta name="description" content="把语音或视频拖进言外，它会听语调里的停顿、起伏和收尾，看眉眼和嘴角的变化，再对照语音学和表情研究，告诉你它是怎么判断的。">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <style>
+    :root {
+      --bg: #f5f7f7;
+      --surface: #ffffff;
+      --surface-soft: #ecf3f1;
+      --ink: #0b1320;
+      --muted: #475569;
+      --line: #d8e2df;
+      --brand: #0f766e;
+      --brand-hover: #0b5d57;
+      --brand-tint: #e3f3ef;
+      --amber: #b45309;
+      --amber-tint: #fef3c7;
+      --slate-deep: #0b2321;
+      --shadow-sm: 0 2px 12px rgba(11, 19, 32, 0.05);
+      --shadow-lg: 0 28px 64px rgba(11, 19, 32, 0.14), 0 4px 16px rgba(11, 19, 32, 0.06);
+      --radius: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(960px 480px at 86% -6%, rgba(15, 118, 110, 0.14), transparent 65%),
+        radial-gradient(640px 340px at 6% 18%, rgba(14, 165, 164, 0.07), transparent 60%),
+        var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 247, 247, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(216, 226, 223, 0.8);
+    }
+    .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover { color: var(--brand); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
+      border: 1px solid transparent; cursor: pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 8px 22px rgba(15, 118, 110, 0.28); }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-sm { padding: 8px 15px; font-size: 13px; border-radius: 9px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 60px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600; color: var(--brand);
+      background: var(--brand-tint); padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 18px; font-size: clamp(32px, 4.3vw, 48px); line-height: 1.18;
+      letter-spacing: -0.025em; font-weight: 800;
+    }
+    h1 .accent { color: var(--brand); }
+    .dev-line { margin: -6px 0 18px; font-size: 14px; color: var(--muted); }
+    .dev-line a { color: var(--brand); font-weight: 600; border-bottom: 1px solid rgba(15, 118, 110, 0.35); }
+    .dev-line a:hover { border-bottom-color: var(--brand); }
+    .lead { margin: 0 0 28px; font-size: 17px; color: var(--muted); max-width: 550px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      padding-top: 22px; border-top: 1px solid var(--line); max-width: 560px;
+    }
+    .metric strong { display: block; font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .metric span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; margin-top: 2px; }
+    .hero-shot { display: flex; justify-content: center; }
+    .shot-frame {
+      width: 100%; max-width: 390px; border-radius: 22px; overflow: hidden;
+      background: #fff; border: 1px solid rgba(11, 19, 32, 0.08); box-shadow: var(--shadow-lg);
+    }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .sec-head { max-width: 680px; margin-bottom: 38px; }
+    .sec-kicker {
+      font-size: 12.5px; font-weight: 700; color: var(--brand);
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    h2 { margin: 0 0 12px; font-size: clamp(25px, 3vw, 35px); line-height: 1.24; letter-spacing: -0.02em; font-weight: 800; }
+    .sec-sub { margin: 0; color: var(--muted); font-size: 16px; }
+
+    /* 2x2 Science Engine */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .pillar {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 30px; box-shadow: var(--shadow-sm); position: relative;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .pillar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pillar-num {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--brand);
+      background: var(--brand-tint); padding: 4px 10px; border-radius: 8px;
+    }
+    .pillar-tag { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .pillar h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+    .pillar p { margin: 0; color: var(--muted); font-size: 15px; }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .chip {
+      font-size: 12px; font-weight: 600; color: #1e293b;
+      background: var(--surface-soft); padding: 4px 10px; border-radius: 999px;
+    }
+
+    /* Evidence Chain Band */
+    .chain-band {
+      background: var(--slate-deep); color: #fff; border-radius: 26px; padding: 42px 36px;
+    }
+    .chain-band .sec-kicker { color: #5eead4; }
+    .chain-band h2 { color: #fff; }
+    .chain-band .sec-sub { color: rgba(255, 255, 255, 0.78); }
+    .chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+    .chain-step {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px; padding: 20px;
+    }
+    .chain-step span { font-size: 12px; font-weight: 700; color: #5eead4; display: block; margin-bottom: 6px; }
+    .chain-step strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .chain-step p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.78); line-height: 1.55; }
+
+    /* Literature Grid */
+    .lit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .lit {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
+    }
+    .lit-id { font-size: 12px; font-weight: 800; color: var(--brand); }
+    .lit strong { font-size: 15px; line-height: 1.4; }
+    .lit p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .lit a { font-size: 12.5px; font-weight: 600; color: var(--brand); margin-top: 4px; display: inline-block; }
+    .lit a:hover { text-decoration: underline; }
+    .lit-note { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+
+    /* Showcase tabs */
+    .showcase {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      padding: 32px; box-shadow: var(--shadow-sm);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tab {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .tab-panel { display: none; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+    .tab-panel.active { display: grid; }
+    .tab-panel img {
+      max-height: 520px; width: auto; margin: 0 auto; border-radius: 16px;
+      border: 1px solid var(--line); box-shadow: 0 14px 36px rgba(11, 19, 32, 0.1);
+    }
+    .check-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+    .check-list li { padding-left: 24px; position: relative; color: var(--muted); font-size: 15px; }
+    .check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--brand); font-weight: 800; }
+
+    /* Compare */
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px; box-shadow: var(--shadow-sm);
+    }
+    .card.good { border-color: rgba(15, 118, 110, 0.4); background: linear-gradient(180deg, #ffffff 0%, #f1f9f7 100%); }
+    .card.no { background: #fbfcfc; }
+    .card h3 { margin: 0 0 8px; font-size: 19px; }
+    .tag-good { color: var(--brand); font-weight: 700; font-size: 13px; margin-bottom: 8px; display: block; }
+    .tag-no { color: #64748b; font-weight: 700; font-size: 13px; margin-bottom: 8px; display: block; }
+    .cross-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+    .cross-list li { padding-left: 24px; position: relative; color: var(--muted); font-size: 15px; }
+    .cross-list li::before { content: "×"; position: absolute; left: 2px; color: #94a3b8; font-weight: 800; font-size: 17px; line-height: 1.4; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; text-align: left; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    th { background: var(--surface-soft); font-weight: 700; color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-ok { background: var(--brand-tint); color: var(--brand); }
+    .pill-warn { background: var(--amber-tint); color: var(--amber); }
+    .pill-neutral { background: #e2e8f0; color: #334155; }
+
+    /* Download */
+    .dl-box {
+      background: linear-gradient(135deg, #0b2321 0%, #0f766e 100%);
+      color: #fff; border-radius: 26px; padding: 46px 38px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center;
+    }
+    .dl-box h2 { color: #fff; }
+    .dl-box p { color: rgba(255, 255, 255, 0.86); margin: 0 0 22px; }
+    .dl-box .btn-primary { background: #fff; color: #0b2321; box-shadow: none; }
+    .dl-box .btn-primary:hover { background: #e3f3ef; }
+    .dl-box .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+    .dl-box .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .dl-note {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px; padding: 20px; font-size: 13.5px; color: rgba(255, 255, 255, 0.92); line-height: 1.75;
+    }
+    .dl-note strong { display: block; margin-bottom: 6px; font-size: 14.5px; color: #fff; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 12px; }
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+    summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::after { content: "+"; font-size: 20px; color: var(--brand); font-weight: 500; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; }
+
+    footer { padding: 36px 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-2, .chain, .lit-grid, .tab-panel.active, .dl-box { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 44px 0 36px; }
+      .chain-band, .dl-box { padding: 30px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img src="assets/favicon.png" alt="言外图标">
+        <span>言外</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#science">怎么判断</a>
+        <a href="#studies">参考研究</a>
+        <a href="#preview">截图</a>
+        <a href="#compare">有什么不同</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="#download">免费下载 v0.4.0</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">macOS / Windows 桌面端 · 免费下载</div>
+          <p class="dev-line">开发者：刘橙绿 · 南京 · 05 后 · <a href="https://liuchenlu.com" target="_blank" rel="noopener">liuchenlu.com</a></p>
+          <h1>用科学的方法<br>读懂<span class="accent">语气和表情</span></h1>
+          <p class="lead">
+            同样一句「行啊，就按你说的来吧」，可能是真心同意，可能是勉强答应，也可能只是随口一说。
+            把这段语音或视频拖进言外，它会去听语调里的停顿、起伏和收尾，看眉眼和嘴角的变化，再对照语音学和表情研究，告诉你它是怎么判断的，以及该回去重听哪几秒。
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/huhappy318-coder/yanwai-releases/releases">下载 macOS 版</a>
+            <a class="btn btn-ghost" href="https://github.com/huhappy318-coder/yanwai-releases/releases">下载 Windows 版</a>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <strong>18 篇</strong>
+              <span>语音和表情研究作依据</span>
+            </div>
+            <div class="metric">
+              <strong>5 个部位</strong>
+              <span>眼睛、左右眉、嘴角、嘴唇逐帧跟踪</span>
+            </div>
+            <div class="metric">
+              <strong>13 秒左右</strong>
+              <span>分析完一段 2 分钟的视频</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-shot">
+          <div class="shot-frame">
+            <img src="assets/mac-preview-report.png" alt="言外 macOS 分析结果页：主判断、关键声学与表情依据、反证排查与科学依据">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="science">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">怎么判断的</div>
+          <h2>言外靠这四件事下判断</h2>
+          <p class="sec-sub">光看文字，听不出语气；只截几张图，也看不出表情是怎么变的。言外会把声音和画面从头到尾过一遍，再拿研究和这个人平时的样子做对照。</p>
+        </div>
+        <div class="grid-2">
+          <article class="pillar">
+            <div class="pillar-top">
+              <span class="pillar-num">01</span>
+              <span class="pillar-tag">听声音</span>
+            </div>
+            <h3>听原声，而不只是看文字</h3>
+            <p>直接从原声里测音高怎么起伏、哪里停了多久、句尾有没有变轻或拖长。提示音、换气声、手机突然拿远了这类干扰会先被剔掉，免得把设备问题当成态度。</p>
+            <div class="spec-chips">
+              <span class="chip">音高起伏</span>
+              <span class="chip">停顿时长</span>
+              <span class="chip">句尾变轻</span>
+              <span class="chip">拖音</span>
+              <span class="chip">干扰过滤</span>
+            </div>
+          </article>
+          <article class="pillar">
+            <div class="pillar-top">
+              <span class="pillar-num">02</span>
+              <span class="pillar-tag">看表情</span>
+            </div>
+            <h3>从头看到尾，不靠几张截图</h3>
+            <p>整段视频逐帧看，眼睛、左右眉、嘴角、嘴唇各自跟踪：什么时候开始动、动到多大、持续多久、什么时候恢复。一闪而过的小动作（不到 0.6 秒）和持续一阵的变化会分开记，也会和当时说的话对上。</p>
+            <div class="spec-chips">
+              <span class="chip">眉眼嘴角</span>
+              <span class="chip">一闪而过的动作</span>
+              <span class="chip">持续的变化</span>
+              <span class="chip">长视频不漏</span>
+              <span class="chip">多人分开看</span>
+            </div>
+          </article>
+          <article class="pillar">
+            <div class="pillar-top">
+              <span class="pillar-num">03</span>
+              <span class="pillar-tag">查研究</span>
+            </div>
+            <h3>每条线索都能查到出处</h3>
+            <p>内置 18 篇语音和表情方面的研究，比如停顿、重音、反问语气、表情变化。哪条线索出现了，就附上对应的研究，写清楚它研究的是谁、得出了什么、能用到哪一步。纯语音不会去引表情的论文。</p>
+            <div class="spec-chips">
+              <span class="chip">Nature Communications</span>
+              <span class="chip">PNAS</span>
+              <span class="chip">Speech Prosody</span>
+              <span class="chip">ACL</span>
+              <span class="chip">PSPI / JASA</span>
+            </div>
+          </article>
+          <article class="pillar">
+            <div class="pillar-top">
+              <span class="pillar-num">04</span>
+              <span class="pillar-tag">比平时</span>
+            </div>
+            <h3>跟他平时比，不拿一个模板套所有人</h3>
+            <p>有的人说话本来就慢，句尾本来就轻。言外会记下这个人平时说话的样子，如果这次的停顿和收尾跟他平时差不多，就不会往「勉强」上猜。每个判断也会顺带想一想：会不会只是换气、声调，或者镜头切了一下。</p>
+            <div class="spec-chips">
+              <span class="chip">记住个人习惯</span>
+              <span class="chip">排除普通原因</span>
+              <span class="chip">样本太少不下结论</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="chain-band">
+          <div class="sec-kicker">用起来是这样</div>
+          <h2>拖进去，看结论，回去听那几秒</h2>
+          <p class="sec-sub">结论后面跟着依据，依据后面跟着原片，随时可以自己核对。</p>
+          <div class="chain">
+            <div class="chain-step">
+              <span>第 1 步</span>
+              <strong>放进一段语音或视频</strong>
+              <p>拖个文件进来，或者直接录微信语音、录屏幕窗口。不用先填任何资料。</p>
+            </div>
+            <div class="chain-step">
+              <span>第 2 步</span>
+              <strong>把声音和表情过一遍</strong>
+              <p>测语调、停顿、收尾，跟踪眉眼嘴角，把噪声和画面跳切带来的假变化去掉。</p>
+            </div>
+            <div class="chain-step">
+              <span>第 3 步</span>
+              <strong>跟前后文、跟平时比</strong>
+              <p>看这句跟前后有什么不同，跟这个人平时有什么不同，只留下真正值得注意的地方。</p>
+            </div>
+            <div class="chain-step">
+              <span>第 4 步</span>
+              <strong>给结论，标出该重听的地方</strong>
+              <p>先用一句话说清楚，再标出 1 到 3 处值得重听的片段，可以慢放，也能看到对应的研究。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="studies">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">参考的研究</div>
+          <h2>部分引用的研究（共 18 篇）</h2>
+          <p class="sec-sub">每篇都附了原文链接，也写明了它能说明什么、不能说明什么。</p>
+        </div>
+        <div class="lit-grid">
+          <div class="lit">
+            <span class="lit-id">R01 · Nature Communications, 2021</span>
+            <strong>Goupil 等：韵律如何影响听者对笃定感与可信度的评价</strong>
+            <p>支持解释音高、时长与强弱如何改变「听起来有多肯定」，同时限定：听者印象不等同于真实信念。</p>
+            <a href="https://www.nature.com/articles/s41467-020-20649-4" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+          <div class="lit">
+            <span class="lit-id">R03 · Speech Prosody, 2008</span>
+            <strong>Wang 等：普通话静默停顿分布与听感影响</strong>
+            <p>支持区分句法边界停顿、表现性停顿与低电平，避免仅凭单一停顿时长武断判定「有保留」。</p>
+            <a href="https://www.isca-archive.org/speechprosody_2008/wang08b_speechprosody.html" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+          <div class="lit">
+            <span class="lit-id">R04 · Speech Prosody, 2020</span>
+            <strong>Yan 等：普通话韵律突出与焦点判断</strong>
+            <p>支持标出如「按<strong>你</strong>说的」这类重音突出如何改变强调对象，同时注明重读本身不证明责怪。</p>
+            <a href="https://www.isca-archive.org/speechprosody_2020/yan20_speechprosody.html" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+          <div class="lit">
+            <span class="lit-id">R08 · PNAS, 2009</span>
+            <strong>Stivers 等：十种语言自然问答中的轮次衔接</strong>
+            <p>仅应用于能看见上一轮结束的真实问答间隔，不误用于单条异步语音开头或句内停顿。</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608/" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+          <div class="lit">
+            <span class="lit-id">R15 · PSPI, 2019</span>
+            <strong>Barrett 等：面部动作与情绪关系的跨情境变异综述</strong>
+            <p>支持展示真实面部动作轨迹与条件，拒绝从单一嘴角或眉部动作推导固定情绪或测谎。</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6640856/" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+          <div class="lit">
+            <span class="lit-id">R18 · JASA, 2002</span>
+            <strong>YIN 算法（de Cheveigné &amp; Kawahara）</strong>
+            <p>用于说明语音基频（音高）的声学测量方法本身，严格区分测量算法文档与心理解读依据。</p>
+            <a href="https://hal.science/hal-01106271" target="_blank" rel="noopener">看原文 →</a>
+          </div>
+        </div>
+        <p class="lit-note">其余的研究（普通话礼貌语气、反问语调、笑声和边笑边说等）都能在软件里的「科学依据」里看到。</p>
+      </div>
+    </section>
+
+    <section id="preview">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">界面</div>
+          <h2>软件截图</h2>
+          <p class="sec-sub">打开先看结论和重点，想看细节再往下展开。</p>
+        </div>
+        <div class="showcase">
+          <div class="tabs" role="tablist">
+            <button class="tab active" type="button" data-tab="report">分析结果</button>
+            <button class="tab" type="button" data-tab="home">首页</button>
+            <button class="tab" type="button" data-tab="privacy">助手和隐私</button>
+            <button class="tab" type="button" data-tab="win">Windows 版</button>
+          </div>
+          <div class="tab-panel active" id="panel-report">
+            <img src="assets/mac-preview-report.png" alt="macOS 分析结果页">
+            <div>
+              <h3>先说结论，再给依据</h3>
+              <p class="sec-sub">最值得注意的 1 到 3 处变化放在最上面，点一下就能慢放重听，旁边也写了可能的普通原因。</p>
+              <ul class="check-list">
+                <li>一闪而过的动作和持续的变化分开标</li>
+                <li>展开能看全部片段，以及声音和表情的曲线</li>
+                <li>每条线索都能查到对应的研究</li>
+                <li>不开转写也能用，按秒定位</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tab-panel" id="panel-home">
+            <img src="assets/mac-preview-home.png" alt="macOS 首页悬浮窗">
+            <div>
+              <h3>点一下就开始</h3>
+              <p class="sec-sub">连着听好几条微信语音，第一条选一下是谁，换人时再点一下就行。用得越多，它越了解这个人平时怎么说话。</p>
+              <ul class="check-list">
+                <li>能录微信语音（Mac 可以不外放）、录屏，也能导入文件</li>
+                <li>按人、按事情整理记录</li>
+                <li>可以直接搜「句尾变轻」「嘴角回落」找到原句</li>
+                <li>重名的人不会混，改错了能撤销</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tab-panel" id="panel-privacy">
+            <img src="assets/mac-preview-settings-workbuddy.png" alt="助手与隐私设置页">
+            <div>
+              <h3>默认只在你电脑上分析</h3>
+              <p class="sec-sub">声音和表情的分析都在本机完成，不上传。想让 AI 助手再帮忙解读，可以自己选，历史记录默认不会发出去。</p>
+              <ul class="check-list">
+                <li>能用的助手排在前面</li>
+                <li>就算开了历史对照，也只发去掉名字的简短摘要</li>
+                <li>旧录音、完整聊天记录、人名都不会发出去</li>
+                <li>换了助手要重新确认一次</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tab-panel" id="panel-win">
+            <img src="assets/windows-electron-home.png" alt="Windows 首页">
+            <div>
+              <h3>Windows 也能用</h3>
+              <p class="sec-sub">有安装版和免安装版，分析方法和 Mac 版完全一样。</p>
+              <ul class="check-list">
+                <li>支持 x64 和 ARM64 电脑</li>
+                <li>卸载干净，不留东西</li>
+                <li>安装包都附了校验码</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">有什么不同</div>
+          <h2>为什么说它靠谱</h2>
+          <p class="sec-sub">该下结论的时候会给明确的判断，证据不够的时候也会直说。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card good">
+            <span class="tag-good">✓ 言外</span>
+            <h3>有测量，有研究，会对比</h3>
+            <ul class="check-list">
+              <li>听原声、看完整视频，不漏掉关键的地方</li>
+              <li>每个结论都标了时间，点一下就能重听</li>
+              <li>引用的研究写清楚了适用范围</li>
+              <li>会跟这个人平时比，不冤枉说话慢的人</li>
+              <li>AI 助手编出来的时间和引用会被自动拦下</li>
+            </ul>
+          </div>
+          <div class="card no">
+            <span class="tag-no">× 常见的做法</span>
+            <h3>说不清依据</h3>
+            <ul class="cross-list">
+              <li>只看文字，听不到语气</li>
+              <li>看几张截图就下结论，把眨眼当成「微表情」</li>
+              <li>直接给出「撒谎概率 83%」这种分数</li>
+              <li>不管个人习惯，说话慢就算敷衍</li>
+              <li>录音传去了哪里、怎么分析的，都不知道</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistants">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">助手和隐私</div>
+          <h2>默认在本机分析，也可以接 AI 助手</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>路线 / 助手</th>
+                <th>当前状态</th>
+                <th>能力说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>本机分析（默认）</strong></td>
+                <td><span class="pill pill-ok">打开就能用</span></td>
+                <td>不联网、不花钱，所有分析和记录都留在你的电脑上。</td>
+              </tr>
+              <tr>
+                <td><strong>WorkBuddy</strong></td>
+                <td><span class="pill pill-warn">摘要转交（暂不能直连）</span></td>
+                <td>自动识别本机已安装版本，在结果页提供经你确认的当前片段去名摘要「复制并打开（还需粘贴）」。</td>
+              </tr>
+              <tr>
+                <td><strong>CodeBuddy Code / Qwen Code / Kimi</strong></td>
+                <td><span class="pill pill-neutral">已适配 · 需本机登录</span></td>
+                <td>支持优先发现本机正式安装，结合原声或测量摘要输出结构化解读，并经过幻觉校验。</td>
+              </tr>
+              <tr>
+                <td><strong>通义千问 Omni / 阶跃星辰 / GPT / Gemini</strong></td>
+                <td><span class="pill pill-neutral">自带 API Key 可选</span></td>
+                <td>默认关闭，由用户按需填入密钥后调用，清楚标明本次发送的原声与静帧区间。</td>
+              </tr>
+              <tr>
+                <td><strong>逐字精细对齐（ElevenLabs Scribe v2）</strong></td>
+                <td><span class="pill pill-neutral">按需主动开启</span></td>
+                <td>未开启时按说话段与秒数完整可用；开启后校验字词时间戳，异常自动回退秒级回放。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <div class="dl-box">
+          <div>
+            <h2>下载言外 v0.4.0</h2>
+            <p>
+              免费下载。找一条你觉得「听着有点怪」的语音或视频试试，看看它怎么说。
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/huhappy318-coder/yanwai-releases/releases">前往 GitHub Releases 下载</a>
+              <a class="btn btn-ghost" href="https://github.com/huhappy318-coder/yanwai-releases/issues/new">提交体验反馈</a>
+            </div>
+          </div>
+          <div class="dl-note">
+            <strong>安装说明</strong>
+            • macOS 15.0 及以上（Apple Silicon / Intel 通用，约 11 MB；首次打开若提示「无法验证开发者」，请在「系统设置 → 隐私与安全性」点「仍要打开」）<br>
+            • Windows 10/11（提供 x64 / ARM64 安装程序与便携 ZIP）<br>
+            • 本仓库为公开分发与反馈站，所有安装包均附 SHA-256 校验值；与旧版数据目录隔离，可随时干净卸载。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kicker">问答</div>
+          <h2>常见问题</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>言外为什么不做「测谎打分」或「情绪百分比」？</summary>
+            <p>因为研究已经表明（比如 Barrett 等人 2019 年的综述），同一个表情、同一次停顿，放在不同的人、不同场合里，意思可能完全不一样。给一个百分比看起来很准，其实没有根据。言外只说它测到了什么、依据是什么。</p>
+          </details>
+          <details>
+            <summary>我的语音和视频会被上传到服务器吗？</summary>
+            <p>不会。默认只在你自己的电脑上分析和保存。只有你主动选了外部助手、点了解读，才会把这一次需要的内容发出去。</p>
+          </details>
+          <details>
+            <summary>没有文字转写也能分析吗？</summary>
+            <p>可以。言外直接分析声音和画面，不需要转写，按秒就能定位和重听。需要逐字对齐的话，可以在设置里打开。</p>
+          </details>
+          <details>
+            <summary>会有 iPhone / 手机版吗？</summary>
+            <p>在计划里了。想要手机版的话，欢迎到 GitHub Issues 留言告诉我们。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>言外 v0.4.0 · 开发者：刘橙绿 · 南京 · 05 后 · <a href="https://liuchenlu.com" target="_blank" rel="noopener">liuchenlu.com</a></span>
+      <span>言外的分析仅供参考，不能当作测谎、心理诊断或法律依据。</span>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+      });
+    });
+  </script>
+</body>
+</html>
